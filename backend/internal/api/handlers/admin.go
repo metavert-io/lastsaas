@@ -35,7 +35,7 @@ type AdminHandler struct {
 	health       *health.Service
 	getConfig    func(string) string
 	jwtService   *auth.JWTService
-	emailService *email.ResendService
+	emailService email.Service
 }
 
 func NewAdminHandler(database *db.MongoDB, emitter events.Emitter, sysLogger *syslog.Logger) *AdminHandler {
@@ -76,10 +76,9 @@ func (h *AdminHandler) SetJWTService(svc *auth.JWTService) {
 	h.jwtService = svc
 }
 
-func (h *AdminHandler) SetEmailService(svc *email.ResendService) {
+func (h *AdminHandler) SetEmailService(svc email.Service) {
 	h.emailService = svc
 }
-
 
 type TenantListItem struct {
 	ID                  string    `json:"id"`
@@ -97,13 +96,13 @@ type TenantListItem struct {
 }
 
 type UserListItem struct {
-	ID            string    `json:"id"`
-	Email         string    `json:"email"`
-	DisplayName   string    `json:"displayName"`
-	EmailVerified bool      `json:"emailVerified"`
-	IsActive      bool      `json:"isActive"`
-	TenantCount   int       `json:"tenantCount"`
-	CreatedAt     time.Time `json:"createdAt"`
+	ID            string     `json:"id"`
+	Email         string     `json:"email"`
+	DisplayName   string     `json:"displayName"`
+	EmailVerified bool       `json:"emailVerified"`
+	IsActive      bool       `json:"isActive"`
+	TenantCount   int        `json:"tenantCount"`
+	CreatedAt     time.Time  `json:"createdAt"`
 	LastLoginAt   *time.Time `json:"lastLoginAt,omitempty"`
 }
 
@@ -209,7 +208,7 @@ func (h *AdminHandler) ListTenants(w http.ResponseWriter, r *http.Request) {
 			defer aggCursor.Close(ctx)
 			var results []struct {
 				ID    primitive.ObjectID `bson:"_id"`
-				Count int               `bson:"count"`
+				Count int                `bson:"count"`
 			}
 			aggCursor.All(ctx, &results)
 			for _, r := range results {
@@ -329,7 +328,7 @@ func (h *AdminHandler) ExportTenantsCSV(w http.ResponseWriter, r *http.Request) 
 			defer aggCursor.Close(ctx)
 			var results []struct {
 				ID    primitive.ObjectID `bson:"_id"`
-				Count int               `bson:"count"`
+				Count int                `bson:"count"`
 			}
 			aggCursor.All(ctx, &results)
 			for _, r := range results {
@@ -599,7 +598,7 @@ func (h *AdminHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 			defer aggCursor.Close(ctx)
 			var results []struct {
 				ID    primitive.ObjectID `bson:"_id"`
-				Count int               `bson:"count"`
+				Count int                `bson:"count"`
 			}
 			aggCursor.All(ctx, &results)
 			for _, r := range results {
@@ -685,7 +684,7 @@ func (h *AdminHandler) ExportUsersCSV(w http.ResponseWriter, r *http.Request) {
 			defer aggCursor.Close(ctx)
 			var results []struct {
 				ID    primitive.ObjectID `bson:"_id"`
-				Count int               `bson:"count"`
+				Count int                `bson:"count"`
 			}
 			aggCursor.All(ctx, &results)
 			for _, r := range results {

@@ -11,18 +11,18 @@ import (
 )
 
 type Config struct {
-	Environment string           `yaml:"-"`
-	Server      ServerConfig     `yaml:"server"`
-	Database    DatabaseConfig   `yaml:"database"`
-	Frontend    FrontendConfig   `yaml:"frontend"`
-	JWT         JWTConfig        `yaml:"jwt"`
-	OAuth       OAuthConfig      `yaml:"oauth"`
-	Email       EmailConfig      `yaml:"email"`
-	App         AppConfig        `yaml:"app"`
-	Stripe      StripeConfig     `yaml:"stripe"`
-	WebAuthn    WebAuthnConfig   `yaml:"webauthn"`
-	Webhooks    WebhooksConfig   `yaml:"webhooks"`
-	DataDog     DataDogConfig    `yaml:"datadog"`
+	Environment string         `yaml:"-"`
+	Server      ServerConfig   `yaml:"server"`
+	Database    DatabaseConfig `yaml:"database"`
+	Frontend    FrontendConfig `yaml:"frontend"`
+	JWT         JWTConfig      `yaml:"jwt"`
+	OAuth       OAuthConfig    `yaml:"oauth"`
+	Email       EmailConfig    `yaml:"email"`
+	App         AppConfig      `yaml:"app"`
+	Stripe      StripeConfig   `yaml:"stripe"`
+	WebAuthn    WebAuthnConfig `yaml:"webauthn"`
+	Webhooks    WebhooksConfig `yaml:"webhooks"`
+	DataDog     DataDogConfig  `yaml:"datadog"`
 }
 
 type WebhooksConfig struct {
@@ -70,9 +70,11 @@ type WebAuthnConfig struct {
 }
 
 type EmailConfig struct {
-	ResendAPIKey string `yaml:"resend_api_key"`
-	FromEmail    string `yaml:"from_email"`
-	FromName     string `yaml:"from_name"`
+	Provider       string `yaml:"provider"`
+	ResendAPIKey   string `yaml:"resend_api_key"`
+	SequenzyAPIKey string `yaml:"sequenzy_api_key"`
+	FromEmail      string `yaml:"from_email"`
+	FromName       string `yaml:"from_name"`
 }
 
 type AppConfig struct {

@@ -13,14 +13,14 @@ import (
 
 type HealthHandler struct {
 	service      *health.Service
-	emailService *email.ResendService
+	emailService email.Service
 }
 
 func NewHealthHandler(service *health.Service) *HealthHandler {
 	return &HealthHandler{service: service}
 }
 
-func (h *HealthHandler) SetEmailService(svc *email.ResendService) {
+func (h *HealthHandler) SetEmailService(svc email.Service) {
 	h.emailService = svc
 }
 

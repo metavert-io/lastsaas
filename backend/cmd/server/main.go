@@ -16,6 +16,7 @@ import (
 	"lastsaas/internal/auth"
 	"lastsaas/internal/config"
 	"lastsaas/internal/configstore"
+	"lastsaas/internal/datadog"
 	"lastsaas/internal/db"
 	"lastsaas/internal/email"
 	"lastsaas/internal/events"
@@ -27,7 +28,6 @@ import (
 	stripeservice "lastsaas/internal/stripe"
 	"lastsaas/internal/syslog"
 	"lastsaas/internal/telemetry"
-	"lastsaas/internal/datadog"
 	"lastsaas/internal/version"
 	"lastsaas/internal/webhooks"
 
@@ -208,19 +208,24 @@ func main() {
 		slog.Warn("Microsoft OAuth not configured", "reason", "missing credentials")
 	}
 
-	var emailService *email.ResendService
-	if cfg.Email.ResendAPIKey != "" {
-		emailService = email.NewResendService(
-			cfg.Email.ResendAPIKey,
-			cfg.Email.FromEmail,
-			cfg.Email.FromName,
-			cfg.App.Name,
-			cfg.Frontend.URL,
-			cfgStore.Get,
-		)
-		slog.Info("Email service configured", "provider", "Resend")
+	emailService, emailProviderName, err := email.NewService(
+		cfg.Email.Provider,
+		cfg.Email.ResendAPIKey,
+		cfg.Email.SequenzyAPIKey,
+		cfg.Email.FromEmail,
+		cfg.Email.FromName,
+		cfg.App.Name,
+		cfg.Frontend.URL,
+		cfgStore.Get,
+	)
+	if err != nil {
+		slog.Error("Invalid email configuration", "error", err)
+		os.Exit(1)
+	}
+	if emailService != nil {
+		slog.Info("Email service configured", "provider", emailProviderName)
 	} else {
-		slog.Warn("Email service not configured", "reason", "missing Resend API key")
+		slog.Warn("Email service not configured", "reason", "missing email provider API key")
 	}
 
 	// Initialize Stripe service (optional — billing works without it)

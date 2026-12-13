@@ -21,7 +21,9 @@ oauth:
   google_redirect_url: ${GOOGLE_REDIRECT_URL}
 
 email:
+  provider: ${EMAIL_PROVIDER:resend}
   resend_api_key: ${RESEND_API_KEY}
+  sequenzy_api_key: ${SEQUENZY_API_KEY}
   from_email: ${FROM_EMAIL:noreply@yourdomain.com}
   from_name: ${FROM_NAME:LastSaaS}
 
