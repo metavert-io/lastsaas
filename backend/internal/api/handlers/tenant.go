@@ -26,7 +26,7 @@ import (
 
 type TenantHandler struct {
 	db           *db.MongoDB
-	emailService *email.ResendService
+	emailService email.Service
 	events       events.Emitter
 	syslog       *syslog.Logger
 	stripe       *stripeservice.Service
@@ -34,7 +34,7 @@ type TenantHandler struct {
 
 func (h *TenantHandler) SetStripe(s *stripeservice.Service) { h.stripe = s }
 
-func NewTenantHandler(database *db.MongoDB, emailService *email.ResendService, emitter events.Emitter, sysLogger *syslog.Logger) *TenantHandler {
+func NewTenantHandler(database *db.MongoDB, emailService email.Service, emitter events.Emitter, sysLogger *syslog.Logger) *TenantHandler {
 	return &TenantHandler{
 		db:           database,
 		emailService: emailService,
@@ -506,9 +506,9 @@ func (h *TenantHandler) TransferOwnership(w http.ResponseWriter, r *http.Request
 		Type:      events.EventOwnershipTransferred,
 		Timestamp: now,
 		Data: map[string]interface{}{
-			"tenantId":    tenant.ID.Hex(),
-			"fromUserId":  currentMembership.UserID.Hex(),
-			"toUserId":    targetUserID.Hex(),
+			"tenantId":   tenant.ID.Hex(),
+			"fromUserId": currentMembership.UserID.Hex(),
+			"toUserId":   targetUserID.Hex(),
 		},
 	})
 
